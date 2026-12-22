@@ -1,45 +1,1086 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Coupa SIM Integration</title>
-    <style>
-        body {
-            font-family: Arial;
-            margin: 40px;
-            background: #f4f6f9;
-        }
-        h1 { color: #174ea6; }
-        .card {
-            background: white;
-            padding: 20px;
-            margin: 15px 0;
-            border-radius: 8px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Coupa SIM to SAP S/4HANA integration documentation portal covering supplier, bank, API, business rules and troubleshooting." />
+  <title>Coupa SIM | SAP S/4HANA Integration Hub</title>
+  <style>
+    :root {
+      --navy: #102a43;
+      --blue: #1769aa;
+      --blue-dark: #0f4f86;
+      --cyan: #e8f4fb;
+      --ink: #243b53;
+      --muted: #627d98;
+      --line: #d9e2ec;
+      --surface: #ffffff;
+      --page: #f3f7fb;
+      --green: #16845b;
+      --green-bg: #e9f7f0;
+      --amber: #9a6700;
+      --amber-bg: #fff6df;
+      --red: #b42318;
+      --red-bg: #fff0ee;
+      --shadow: 0 8px 24px rgba(16, 42, 67, .07);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: Consolas, "Courier New", monospace; }
+    code {
+      color: #174a73;
+      background: #edf4f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      overflow-wrap: anywhere;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255,255,255,.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: auto;
+      padding: 13px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 230px;
+    }
+    .brand-mark {
+      width: 39px;
+      height: 39px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      background: linear-gradient(135deg, #1976b9, #123e68);
+      box-shadow: 0 5px 12px rgba(23,105,170,.2);
+    }
+    .brand strong {
+      display: block;
+      color: var(--navy);
+      font-size: 15px;
+      line-height: 1.25;
+    }
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    nav a {
+      color: #486581;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+    nav a:hover {
+      text-decoration: none;
+      color: var(--blue-dark);
+      background: var(--cyan);
+    }
+
+    .hero {
+      color: white;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(255,255,255,.16), transparent 25%),
+        linear-gradient(120deg, #123e68 0%, #1769aa 58%, #2987bd 100%);
+      padding: 64px 24px 58px;
+    }
+    .hero-inner {
+      max-width: 1220px;
+      margin: auto;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #d8efff;
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 23px;
+      height: 2px;
+      background: #9bd7ff;
+    }
+    h1 {
+      max-width: 760px;
+      margin: 13px 0 12px;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -1.4px;
+    }
+    .hero p {
+      max-width: 720px;
+      color: #e5f3fc;
+      margin: 0;
+      font-size: 17px;
+    }
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 24px;
+    }
+    .hero-tags span {
+      border: 1px solid rgba(255,255,255,.27);
+      background: rgba(255,255,255,.1);
+      padding: 6px 11px;
+      border-radius: 30px;
+      font-size: 12px;
+      color: white;
+    }
+
+    .page {
+      max-width: 1220px;
+      margin: auto;
+      padding: 28px 24px 64px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: -51px;
+      position: relative;
+      z-index: 2;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid rgba(217,226,236,.9);
+      border-radius: 14px;
+      padding: 17px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat b {
+      display: block;
+      color: var(--navy);
+      font-size: 22px;
+      line-height: 1.25;
+    }
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .section { margin-top: 44px; }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 20px;
+      margin-bottom: 17px;
+    }
+    .section-heading h2 {
+      color: var(--navy);
+      font-size: 23px;
+      line-height: 1.25;
+      margin: 0;
+      letter-spacing: -.4px;
+    }
+    .section-heading p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .section-kicker {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      margin-bottom: 5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 3px 12px rgba(16,42,67,.035);
+    }
+    .card h3 {
+      color: var(--navy);
+      margin: 0 0 8px;
+      font-size: 17px;
+    }
+    .card h4 {
+      color: var(--navy);
+      margin: 17px 0 7px;
+      font-size: 13px;
+    }
+    .card p {
+      margin: 0 0 10px;
+      color: #486581;
+      font-size: 13px;
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-7 { grid-column: span 7; }
+    .span-6 { grid-column: span 6; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 38px 1fr 38px 1fr;
+      align-items: center;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .flow-node {
+      min-height: 105px;
+      padding: 16px 12px;
+      border: 1px solid #cbddea;
+      border-radius: 12px;
+      text-align: center;
+      background: #f8fbfe;
+    }
+    .flow-node .symbol {
+      font-size: 23px;
+      display: block;
+      margin-bottom: 7px;
+    }
+    .flow-node b {
+      display: block;
+      color: var(--navy);
+      font-size: 14px;
+    }
+    .flow-node small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+    }
+    .flow-arrow {
+      text-align: center;
+      color: #6b9fc5;
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 30px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .pill.blue { background: var(--cyan); color: #145783; }
+    .pill.green { background: var(--green-bg); color: var(--green); }
+    .pill.amber { background: var(--amber-bg); color: var(--amber); }
+    .pill.red { background: var(--red-bg); color: var(--red); }
+
+    .icon-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+    .icon-box {
+      width: 35px;
+      height: 35px;
+      flex: 0 0 35px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      color: var(--blue-dark);
+      background: var(--cyan);
+      font-size: 17px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+    th {
+      text-align: left;
+      color: #486581;
+      background: #f4f8fb;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e7eef4;
+      vertical-align: top;
+    }
+    td { color: #334e68; }
+    tr:last-child td { border-bottom: 0; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .callout {
+      border-radius: 11px;
+      padding: 13px 15px;
+      margin-top: 14px;
+      font-size: 12px;
+    }
+    .callout.info {
+      background: #edf6fc;
+      border-left: 3px solid #3d91c8;
+      color: #285b7a;
+    }
+    .callout.warn {
+      background: var(--amber-bg);
+      border-left: 3px solid #d5a11e;
+      color: #76520a;
+    }
+    .callout.success {
+      background: var(--green-bg);
+      border-left: 3px solid #36a477;
+      color: #176548;
+    }
+
+    ul.clean {
+      padding-left: 18px;
+      margin: 9px 0 0;
+      color: #486581;
+      font-size: 13px;
+    }
+    ul.clean li { margin: 6px 0; }
+    .code-block {
+      overflow-x: auto;
+      padding: 14px;
+      border-radius: 10px;
+      background: #102a43;
+      color: #d9eaf7;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    .code-block code {
+      color: inherit;
+      background: none;
+      padding: 0;
+    }
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px 18px;
+      margin-top: 12px;
+    }
+    .check {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      color: #486581;
+      font-size: 12px;
+    }
+    .check::before {
+      content: "✓";
+      display: grid;
+      place-items: center;
+      flex: 0 0 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: var(--green);
+      background: var(--green-bg);
+      font-weight: 800;
+    }
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 22px 24px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+    .footer strong { color: var(--navy); }
+    .top-link {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 850px) {
+      .topbar-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      nav { justify-content: flex-start; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .span-8, .span-7, .span-6, .span-5, .span-4 {
+        grid-column: span 12;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero { padding: 48px 19px 58px; }
+      .page {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      .topbar-inner {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      nav { gap: 2px; }
+      nav a {
+        padding: 6px 7px;
+        font-size: 11px;
+      }
+      .stats { gap: 9px; }
+      .stat { padding: 13px; }
+      .stat b { font-size: 19px; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow {
+        transform: rotate(90deg);
+        line-height: 22px;
+      }
+      .checklist { grid-template-columns: 1fr; }
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .card { padding: 18px; }
+    }
+  </style>
 </head>
-<body>
-    <h1>Coupa SIM – SAP S/4HANA Integration</h1>
-    <p>Integration Documentation Portal</p>
 
-    <div class="card">
-        <h2>Integration Overview</h2>
-        <p>Coupa SIM → Workato → SAP S/4HANA</p>
-    </div>
+<body id="top">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">SIM</div>
+        <div>
+          <strong>Integration Hub</strong>
+          <span>Coupa SIM · SAP S/4HANA</span>
+        </div>
+      </div>
 
-    <div class="card">
-        <h2>Bank Details Integration</h2>
-        <p>Bank creation, update and inactivation logic.</p>
+      <nav aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#supplier">Supplier</a>
+        <a href="#bank">Bank Details</a>
+        <a href="#technical">Technical</a>
+        <a href="#support">Troubleshooting</a>
+        <a href="#testing">Testing</a>
+      </nav>
     </div>
+  </header>
 
-    <div class="card">
-        <h2>Supplier Integration</h2>
-        <p>Supplier creation and update processes.</p>
-    </div>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="eyebrow">Integration documentation portal</div>
+      <h1>Coupa SIM – SAP S/4HANA Integration</h1>
+      <p>
+        A central reference for supplier business partner synchronisation,
+        bank information processing, technical interfaces, business rules
+        and support guidance.
+      </p>
 
-    <div class="card">
-        <h2>Technical Documentation</h2>
-        <p>API mappings, business rules and troubleshooting.</p>
+      <div class="hero-tags">
+        <span>Coupa SIM</span>
+        <span>Workato middleware</span>
+        <span>SAP S/4HANA</span>
+        <span>Supplier &amp; bank data</span>
+      </div>
     </div>
+  </section>
+
+  <main class="page">
+
+    <section class="stats" aria-label="Integration summary">
+      <div class="stat">
+        <b>3 systems</b>
+        <span>Coupa SIM · Workato · SAP S/4HANA</span>
+      </div>
+      <div class="stat">
+        <b>2 core flows</b>
+        <span>Supplier and bank information</span>
+      </div>
+      <div class="stat">
+        <b>3 outcomes</b>
+        <span>Create · Update · Inactivate</span>
+      </div>
+      <div class="stat">
+        <b>OData API</b>
+        <span>Business Partner interface</span>
+      </div>
+    </section>
+
+    <!-- 01: Integration Overview -->
+    <section class="section" id="overview">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">01 · Introduction</div>
+          <h2>Integration Overview</h2>
+          <p>How supplier information moves from Coupa SIM into SAP S/4HANA.</p>
+        </div>
+        <a class="top-link" href="#top">Back to top ↑</a>
+      </div>
+
+      <div class="grid">
+        <article class="card span-8">
+          <h3>High-level architecture</h3>
+          <p>
+            Workato acts as the integration layer between Coupa SIM and SAP
+            S/4HANA. It receives supplier information, applies the integration
+            rules, prepares the SAP Business Partner API request and processes
+            the response.
+          </p>
+
+          <div class="flow" aria-label="Coupa SIM to Workato to SAP S/4HANA">
+            <div class="flow-node">
+              <span class="symbol">▣</span>
+              <b>Coupa SIM</b>
+              <small>Supplier and bank data source</small>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node">
+              <span class="symbol">⚙</span>
+              <b>Workato</b>
+              <small>Validation, mapping and orchestration</small>
+            </div>
+            <div class="flow-arrow" aria-hidden="true">→</div>
+            <div class="flow-node">
+              <span class="symbol">▥</span>
+              <b>SAP S/4HANA</b>
+              <small>Business Partner and bank records</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="card span-4">
+          <div class="icon-title">
+            <div class="icon-box">↔</div>
+            <h3>Integration responsibilities</h3>
+          </div>
+          <ul class="clean">
+            <li>Receive and interpret supplier information from Coupa SIM.</li>
+            <li>Identify whether the Business Partner is new or already exists.</li>
+            <li>Compare bank details and determine the required action.</li>
+            <li>Map data to SAP API structures and process responses.</li>
+            <li>Capture errors for investigation and reprocessing.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 02: Supplier Integration -->
+    <section class="section" id="supplier">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">02 · Business process</div>
+          <h2>Supplier Integration</h2>
+          <p>Business Partner creation and updates in SAP S/4HANA.</p>
+        </div>
+        <span class="pill blue">Create / Update</span>
+      </div>
+
+      <div class="grid">
+        <article class="card span-7">
+          <h3>Supplier processing flow</h3>
+          <p>
+            Workato uses the supplier identifier and SAP response data to
+            determine whether the incoming supplier should be created or
+            whether an existing Business Partner should be updated.
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Expected processing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>New supplier</td>
+                <td>Create the Business Partner and the relevant supplier
+                  data in SAP, subject to required-field and configuration
+                  validations.</td>
+              </tr>
+              <tr>
+                <td>Existing supplier</td>
+                <td>Update the relevant supplier information for the
+                  identified Business Partner.</td>
+              </tr>
+              <tr>
+                <td>Supplier name or general data changes only</td>
+                <td>Process the supplier update. Bank records should not be
+                  changed unless the bank information or bank status also
+                  requires an action.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout info">
+            A supplier master-data update does not automatically mean that
+            its bank details must be updated. Bank processing is determined
+            separately by comparing the bank information and its status.
+          </div>
+        </article>
+
+        <article class="card span-5">
+          <h3>Business Partner identification types</h3>
+          <p>
+            The following identification types are used in the integration
+            mapping discussed for this interface.
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>SAP type</th>
+                <th>Mapped identifier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>ZVSIM</code></td><td><code>zvsim_id</code></td></tr>
+              <tr><td><code>ZVSUP</code></td><td><code>zvsup_supplier_id</code></td></tr>
+              <tr><td><code>BUP002</code></td><td><code>bup002_intl_tax</code></td></tr>
+              <tr><td><code>ZSHIPS</code></td><td><code>zships_trade_id</code></td></tr>
+              <tr><td><code>ZBIL</code></td><td><code>zbill_jompay</code></td></tr>
+            </tbody>
+          </table>
+
+          <div class="callout warn">
+            Confirm the identification-type configuration and field mapping
+            in the target SAP environment before production changes.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03: Bank Details -->
+    <section class="section" id="bank">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">03 · Business rules</div>
+          <h2>Bank Details Integration</h2>
+          <p>
+            Bank records are compared between Coupa SIM and SAP to decide
+            whether to create, update or inactivate a record.
+          </p>
+        </div>
+        <span class="pill green">Bank comparison rules</span>
+      </div>
+
+      <div class="grid">
+        <article class="card span-12">
+          <h3>Bank decision matrix</h3>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Coupa bank status</th>
+                  <th>Matching bank in SAP?</th>
+                  <th>Processing outcome</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="pill green">Active</span></td>
+                  <td>No</td>
+                  <td><strong>Create</strong></td>
+                  <td>Create a new SAP bank record and assign the applicable
+                    bank identification.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill green">Active</span></td>
+                  <td>Yes</td>
+                  <td><strong>Update</strong></td>
+                  <td>Update the matched bank record using its existing SAP
+                    Bank Identification.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill red">Inactive</span></td>
+                  <td>Yes</td>
+                  <td><strong>Inactivate</strong></td>
+                  <td>End-date the matched SAP bank record in line with the
+                    agreed inactivation handling.</td>
+                </tr>
+                <tr>
+                  <td><span class="pill red">Inactive</span></td>
+                  <td>No</td>
+                  <td><strong>No action</strong></td>
+                  <td>Do not send an inactivation for a bank record that
+                    cannot be matched in SAP.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout info">
+            Bank matching is based on the agreed bank-country and bank-account
+            comparison. SWIFT code is not used as a matching condition in
+            this logic.
+          </div>
+        </article>
+
+        <article class="card span-6">
+          <div class="icon-title">
+            <div class="icon-box">#</div>
+            <h3>Bank Identification assignment</h3>
+          </div>
+
+          <p>
+            When a new bank is created and the Business Partner number is not
+            available for the lookup scenario, the integration uses the
+            agreed active bank-identification sequence for the relevant
+            country.
+          </p>
+
+          <ul class="clean">
+            <li>Determine the applicable country-specific sequence.</li>
+            <li>Start from the agreed initial identifier (for example, <code>01</code>).</li>
+            <li>Preserve existing Bank Identification values when updating records.</li>
+            <li>Use the next available identifier; do not reuse a previously
+              assigned identifier, including one associated with an
+              end-dated record.</li>
+          </ul>
+        </article>
+
+        <article class="card span-6">
+          <div class="icon-title">
+            <div class="icon-box">18+</div>
+            <h3>Bank account numbers longer than 18 characters</h3>
+          </div>
+
+          <p>
+            Coupa SIM sends the complete bank account number. Where the SAP
+            field-length handling requires the value to be split:
+          </p>
+
+          <ul class="clean">
+            <li>The first 18 characters are stored in SAP <code>BankNumber</code>.</li>
+            <li>The remaining characters are stored in
+              <code>BankAccountReferenceText</code>, with a leading <code>*</code>.</li>
+            <li>For comparison, combine the SAP Bank Number and reference
+              text after removing the leading <code>*</code>.</li>
+            <li>Compare the combined SAP value with the full account number
+              received from Coupa.</li>
+          </ul>
+
+          <div class="callout success">
+            Do not compare a separate reference-text value from Coupa.
+            The incoming Coupa account number is treated as one complete value.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04: Technical Documentation -->
+    <section class="section" id="technical">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">04 · Technical reference</div>
+          <h2>Technical Documentation</h2>
+          <p>API endpoint, payload handling and implementation considerations.</p>
+        </div>
+        <a class="top-link" href="#top">Back to top ↑</a>
+      </div>
+
+      <div class="grid">
+        <article class="card span-7">
+          <h3>SAP Business Partner API</h3>
+          <p>
+            The integration uses the SAP Business Partner OData service.
+            The batch endpoint is used to submit multiple related operations
+            in a single HTTP batch request.
+          </p>
+
+          <div class="code-block">
+            <code>POST /sap/opu/odata/SAP/API_BUSINESS_PARTNER/$batch</code>
+          </div>
+
+          <h4>Implementation notes</h4>
+          <ul class="clean">
+            <li>Build the batch body using the required multipart format and
+              request boundaries.</li>
+            <li>Keep OData entity keys in the request URL rather than
+              placing them in the JSON body when the API expects them as keys.</li>
+            <li>Handle tax-number information using the relevant tax-number
+              entity operations.</li>
+            <li>Parse both the overall batch response and individual
+              operation responses to identify partial failures.</li>
+            <li>Validate the required Business Partner and supplier entities
+              in the target SAP system.</li>
+          </ul>
+        </article>
+
+        <article class="card span-5">
+          <h3>Typical data areas</h3>
+          <table>
+            <thead>
+              <tr><th>Area</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Business Partner</td><td>General supplier identity and central data.</td></tr>
+              <tr><td>Supplier company data</td><td>Company-code-specific supplier information.</td></tr>
+              <tr><td>Purchasing data</td><td>Purchasing-organisation-specific supplier information.</td></tr>
+              <tr><td>Bank details</td><td>Bank country, bank name, account and identification.</td></tr>
+              <tr><td>Tax numbers</td><td>Supplier tax identifiers maintained separately where required.</td></tr>
+              <tr><td>Identifications</td><td>External and integration-specific identifiers.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card span-12">
+          <h3>Important bank comparison fields</h3>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Field</th>
+                  <th>Use in processing</th>
+                  <th>Important consideration</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>BankCountryKey</code></td>
+                  <td>Identifies the bank country.</td>
+                  <td>Use as part of the agreed bank matching logic.</td>
+                </tr>
+                <tr>
+                  <td><code>BankNumber</code></td>
+                  <td>Stores the bank number/account segment as represented in SAP.</td>
+                  <td>For long account numbers, combine with the reference
+                    text for comparison.</td>
+                </tr>
+                <tr>
+                  <td><code>BankAccountReferenceText</code></td>
+                  <td>Stores the overflow portion for accounts exceeding
+                    the SAP field length.</td>
+                  <td>Remove the SAP leading <code>*</code> before combining
+                    for comparison.</td>
+                </tr>
+                <tr>
+                  <td><code>BankIdentification</code></td>
+                  <td>Identifies a bank record under the Business Partner.</td>
+                  <td>Preserve the existing value for updates to a matched record.</td>
+                </tr>
+                <tr>
+                  <td><code>SWIFTCode</code></td>
+                  <td>Bank information field.</td>
+                  <td>Not used as a matching condition in the agreed
+                    comparison logic.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 05: Troubleshooting -->
+    <section class="section" id="support">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">05 · Support</div>
+          <h2>Troubleshooting Guide</h2>
+          <p>Examples of issues to check when SAP rejects a supplier or bank request.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card span-6">
+          <h3>Business Partner and supplier errors</h3>
+
+          <table>
+            <thead>
+              <tr><th>Example error</th><th>Suggested checks</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>BP has no supplier yet</td>
+                <td>Check supplier creation sequence and whether the
+                  required supplier role/entity was created successfully.</td>
+              </tr>
+              <tr>
+                <td>Identification type not found (for example,
+                  <code>A_BuPaIdentificationType</code>)</td>
+                <td>Check whether the identification type exists and is
+                  configured in the target SAP environment.</td>
+              </tr>
+              <tr>
+                <td>Invalid Vendor Industry Key</td>
+                <td>Validate the incoming industry value and the SAP
+                  allowed-value mapping.</td>
+              </tr>
+              <tr>
+                <td>Company code or purchasing organisation missing</td>
+                <td>Check the company-code and purchasing-organisation
+                  data supplied for the supplier and the corresponding
+                  SAP configuration.</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="card span-6">
+          <h3>Foreign-key and configuration errors</h3>
+
+          <table>
+            <thead>
+              <tr><th>Example error</th><th>Suggested checks</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>CVI_API/001</code> – Invalid value (foreign key check failed)</td>
+                <td>Review the field and referenced SAP configuration value.
+                  The same error category can arise from different fields.</td>
+              </tr>
+              <tr>
+                <td><code>FDGRV</code> / table <code>T035</code></td>
+                <td>Validate the reconciliation account group value against
+                  SAP configuration. Apply any agreed conditional handling
+                  for values such as <code>NA</code>.</td>
+              </tr>
+              <tr>
+                <td>HTTP 400 / 404 / 501</td>
+                <td>Review the SAP response body, entity set, operation type,
+                  payload structure and supported update operations.</td>
+              </tr>
+              <tr>
+                <td>Bank record not updated as expected</td>
+                <td>Check bank status, country/account matching, existing
+                  Bank Identification and long-account comparison.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout warn">
+            These are diagnostic pointers, not a complete SAP error catalogue.
+            Always review the exact response message and the affected field
+            before changing mapping or configuration.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 06: Testing -->
+    <section class="section" id="testing">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">06 · Quality checks</div>
+          <h2>Testing Checklist</h2>
+          <p>Suggested scenarios to validate during SIT, UAT and regression testing.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card span-8">
+          <h3>Supplier and bank test coverage</h3>
+
+          <div class="checklist">
+            <div class="check">Create a new supplier in SAP.</div>
+            <div class="check">Update an existing supplier.</div>
+            <div class="check">Update supplier name without changing bank details.</div>
+            <div class="check">Create an active bank that does not exist in SAP.</div>
+            <div class="check">Update an active bank that matches an SAP bank.</div>
+            <div class="check">Inactivate a matching SAP bank.</div>
+            <div class="check">Confirm no action for an inactive, unmatched bank.</div>
+            <div class="check">Validate bank account numbers longer than 18 characters.</div>
+            <div class="check">Confirm Bank Identification is preserved on update.</div>
+            <div class="check">Confirm an end-dated identifier is not reused.</div>
+            <div class="check">Validate batch responses with both success and failure operations.</div>
+            <div class="check">Confirm error details are captured for investigation.</div>
+          </div>
+        </article>
+
+        <article class="card span-4">
+          <h3>Before production deployment</h3>
+
+          <ul class="clean">
+            <li>Validate field mappings against the latest approved specification.</li>
+            <li>Confirm SAP configuration and identifier availability.</li>
+            <li>Verify environment-specific connection and endpoint settings.</li>
+            <li>Complete positive, negative and regression tests.</li>
+            <li>Review logs and agree the support/reprocessing process.</li>
+          </ul>
+
+          <div class="callout success">
+            Keep this portal aligned with the approved BRD, technical design
+            and latest tested recipe behaviour.
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 07: Document Control -->
+    <section class="section" id="governance">
+      <div class="card span-12">
+        <div class="section-kicker">07 · Document control</div>
+        <h3>Documentation Maintenance</h3>
+
+        <p>
+          This portal is a working reference. Update it when an approved
+          business rule, field mapping, API operation or integration
+          behaviour changes. Use clear Git commit messages so that each
+          published revision can be traced and reverted if required.
+        </p>
+
+        <p>
+          <span class="pill blue">Suggested commit format</span>
+          <code>Update bank matching rules – YYYY-MM-DD</code>
+        </p>
+
+        <div class="callout info">
+          For controlled project documentation, record the document owner,
+          approval status, release/version number and effective date in line
+          with the project’s document-management process.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <strong>Coupa SIM – SAP S/4HANA Integration Hub</strong><br />
+    Internal integration reference · Keep content aligned with approved design and deployed behaviour.
+  </footer>
 </body>
 </html>
